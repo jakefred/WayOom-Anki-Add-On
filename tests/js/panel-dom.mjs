@@ -24,10 +24,9 @@ export function panelDocument() {
     node.value = /\bvalue="([^"]*)"/.exec(match[0])?.[1] ?? '';
     elements.set(`#${match[2]}`, node);
   }
-  elements.get('#difficulty').value = 'intermediate';
   elements.get('#generation-form').reset = () => {
     for (const id of ['destination', 'deck-name', 'topic']) elements.get(`#${id}`).value = '';
-    elements.get('#card-count').value = '10'; elements.get('#difficulty').value = 'intermediate';
+    elements.get('#card-count').value = '10';
   };
   document.querySelector = selector => elements.get(selector);
   document.createElement = element;

@@ -17,28 +17,23 @@ export const cardsWireSchema = {
   } } }, required: ['cards'], additionalProperties: false,
 };
 
-const difficulty = Object.freeze({
-  beginner: 'Essential facts and definitions. Ask direct recall questions without assumed advanced knowledge.',
-  intermediate: 'Relationships and application. Ask learners to connect ideas or apply a principle to a concrete example.',
-  advanced: 'Nuanced distinctions and multi-step reasoning, with concise answers. Test a single focused learning objective per card.',
-});
 const languageRule = 'Follow the language of the topic unless the topic explicitly requests another language.';
 const cardExamples = [
   {
-    input: { topic: 'Basic arithmetic', difficulty: 'beginner', count: 2, avoidFronts: [] },
+    input: { topic: 'Basic arithmetic', count: 2, avoidFronts: [] },
     output: { cards: [
       { front: 'What is 2 + 3?', back: '5.' },
       { front: 'What is 7 - 4?', back: '3.' },
     ] },
   },
   {
-    input: { topic: 'Parts of a plant', difficulty: 'beginner', count: 1, avoidFronts: [] },
+    input: { topic: 'Parts of a plant', count: 1, avoidFronts: [] },
     output: { cards: [
       { front: 'Which part of a plant usually absorbs water from the soil?', back: 'The roots.' },
     ] },
   },
   {
-    input: { topic: 'European capital cities', difficulty: 'beginner', count: 1, avoidFronts: [] },
+    input: { topic: 'European capital cities', count: 1, avoidFronts: [] },
     output: { cards: [
       { front: 'What is the capital of France?', back: 'Paris.' },
     ] },
@@ -63,7 +58,7 @@ export function generationPrompt({ request, stage, count, avoidFronts = [], feed
         `Example ${index + 1} input: ${JSON.stringify(example.input)}`,
         `Example ${index + 1} good output: ${JSON.stringify(example.output)}`,
       ]),
-      'The examples demonstrate the pattern only. For the actual request, use its own topic, language, difficulty, exact card count and avoid list. Do not carry over example subjects, facts or counts unless the actual request calls for them.',
+      'The examples demonstrate the pattern only. For the actual request, use its own topic, language, exact card count and avoid list. Do not carry over example subjects, facts or counts unless the actual request calls for them.',
       'Return the JSON object alone, without Markdown fences, an introduction, or commentary.',
     ] : []),
   ].join('\n');
@@ -74,9 +69,7 @@ export function generationPrompt({ request, stage, count, avoidFronts = [], feed
     : `Return a JSON object with only a "cards" array. Each card must have only "front" and "back" string fields. Return exactly ${count} new cards. Do not repeat any avoid-list front.`;
   return { system, prompt: [
     ...(stage === 'cards' ? ['Here is your actual request now. Follow the examples\' pattern and return a good output for this request only.'] : []),
-    task, request.difficulty
-      ? `Difficulty: ${request.difficulty}. ${difficulty[request.difficulty]}`
-      : 'No difficulty level is specified. Choose an appropriate level for the topic, source material, and user instructions.',
+    task,
     `Topic (JSON string): ${JSON.stringify(request.topic)}`,
     ...(request.source ? [`Selected document excerpt (JSON): ${JSON.stringify(request.source)}`] : []),
     ...(stage === 'cards' ? [`Avoid fronts (JSON array): ${JSON.stringify(avoidFronts)}`] : []),

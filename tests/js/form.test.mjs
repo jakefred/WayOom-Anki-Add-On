@@ -101,9 +101,9 @@ test('failures preserve raw form fields, hide raw errors, show retained Retry an
   assert.match(h.elements['#retained'].textContent, /5 validated drafts/);
   assert.doesNotMatch(h.elements['#message'].textContent, /secret-provider-body/);
   h.elements['#retry'].click(); await flush(); assert.equal(h.requests.length, 2);
-  for (const id of ['destination', 'difficulty', 'deck-name', 'card-count', 'topic']) {
+  for (const id of ['destination', 'deck-name', 'card-count', 'topic']) {
     h.engine.retainedCount = 5;
-    h.elements[`#${id}`].dispatch(['destination', 'difficulty'].includes(id) ? 'change' : 'input');
+    h.elements[`#${id}`].dispatch(id === 'destination' ? 'change' : 'input');
     assert.equal(h.engine.retainedCount, 0, id);
   }
 });
@@ -236,16 +236,13 @@ test('commit failures show the backend destination error and repair progress tak
   assert.equal(h.elements['#generate'].disabled, true);
 });
 
-test('count boundaries and all difficulty choices reach the engine through the same form contract', async () => {
+test('count boundaries reach the engine without a difficulty field', async () => {
   const h = await harness();
-  h.elements['#difficulty-toggle'].click();
   for (const count of ['1', '100']) {
-    for (const level of ['beginner', 'intermediate', 'advanced']) {
-      h.elements['#card-count'].value = count; h.elements['#difficulty'].value = level;
-      await h.panel.submit();
-      assert.equal(h.requests.at(-1).cardCount, Number(count));
-      assert.equal(h.requests.at(-1).difficulty, level);
-    }
+    h.elements['#card-count'].value = count;
+    await h.panel.submit();
+    assert.equal(h.requests.at(-1).cardCount, Number(count));
+    assert.ok(!Object.hasOwn(h.requests.at(-1), 'difficulty'));
   }
 });
 
@@ -274,32 +271,12 @@ test('Set card count off hides the count and ignores its old invalid value; on r
   assert.equal(h.elements['#count-auto'].attributes['aria-checked'], 'true');
 });
 
-test('idle status is absent; optional difficulty preserves its choice and invalidates retained drafts', async () => {
+test('status is hidden while idle and shown while generating', async () => {
   const h = await harness();
   assert.equal(h.elements['#generation-status'].hidden, true);
   assert.equal(h.elements['#state-label'].textContent, '');
   assert.equal(h.elements['#message'].textContent, '');
-  assert.equal(h.elements['#difficulty-fields'].hidden, true);
-  await h.panel.submit();
-  assert.equal(h.requests.at(-1).difficulty, null);
-  const discards = h.engine.discards;
-  h.elements['#difficulty-toggle'].click();
-  h.elements['#difficulty'].value = 'advanced';
-  h.elements['#difficulty'].dispatch('change');
-  for (let i = 0; i < 5; i++) h.panel.setState({ ...ready });
-  assert.equal(h.elements['#difficulty-toggle'].attributes['aria-checked'], 'true');
-  assert.equal(h.elements['#difficulty-fields'].hidden, false);
-  await h.panel.submit();
-  assert.equal(h.requests.at(-1).difficulty, 'advanced');
-  h.elements['#difficulty-toggle'].click();
-  assert.ok(h.engine.discards > discards);
-  await h.panel.submit();
-  assert.equal(h.requests.at(-1).difficulty, null);
-  h.elements['#difficulty-toggle'].click();
-  assert.equal(h.elements['#difficulty'].value, 'advanced');
+  assert.equal(h.elements['#difficulty-toggle'], undefined);
   h.panel.setState({ ...ready, state: 'generating', canGenerate: false });
   assert.equal(h.elements['#generation-status'].hidden, false);
-  assert.equal(h.elements['#difficulty-toggle'].disabled, true);
-  h.panel.setState({ ...ready, profileEpoch: 2 });
-  assert.equal(h.elements['#difficulty-fields'].hidden, true);
 });

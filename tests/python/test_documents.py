@@ -10,12 +10,13 @@ from wayoom.validation import ValidationError, validate_request
 class DocumentRequestTests(unittest.TestCase):
     def request(self):
         return {"requestId": "document-test", "destination": {"mode": "existing", "deckId": 1},
-                "cardCount": 3, "topic": "", "difficulty": "beginner", "providerId": "openai",
+                "cardCount": 3, "topic": "", "providerId": "openai",
                 "source": {"name": "Lecture.pdf", "selection": "Pages 2", "text": "Selected source text"}}
 
     def test_source_validation_and_optional_instructions(self):
         request = self.request()
         self.assertEqual(validate_request(request), request)
+        self.assertEqual(validate_request({**request, "difficulty": "beginner"}), request)
         for bad in (None, {}, {**request["source"], "text": ""},
                     {**request["source"], "text": "x" * 60001}, {**request["source"], "path": "private"}):
             with self.assertRaises(ValidationError):

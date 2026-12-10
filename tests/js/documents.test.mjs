@@ -11,16 +11,12 @@ import { LocalOcr } from '../../web/ocr-worker.mjs';
 import { normalizeOcrLanguages } from '../../web/ocr-languages.mjs';
 
 const base = { requestId: 'document-job', destination: { mode: 'existing', deckId: 1 }, cardCount: 3,
-  topic: '', difficulty: 'beginner', providerId: 'openai' };
+  topic: '', providerId: 'openai' };
 const source = { name: 'Lecture.txt', selection: 'Whole document', text: 'A cell membrane regulates transport.' };
 
-test('automatic difficulty normalizes to null and produces guidance without an implicit fixed level', () => {
-  const { difficulty, ...input } = { ...base, topic: 'Cell biology' };
-  const request = requestSchema.parse(input);
-  assert.equal(request.difficulty, null);
-  const prompt = generationPrompt({ request, stage: 'cards', count: 3 }).prompt;
-  assert.match(prompt, /No difficulty level is specified/);
-  assert.doesNotMatch(prompt, /undefined|Difficulty: intermediate/);
+test('legacy difficulty is discarded when normalizing a request', () => {
+  const request = requestSchema.parse({ ...base, topic: 'Cell biology', difficulty: 'advanced' });
+  assert.deepEqual(request, { ...base, topic: 'Cell biology' });
 });
 
 test('page ranges are bounded, deduplicated, sorted, and reject invalid/out-of-range selections', () => {

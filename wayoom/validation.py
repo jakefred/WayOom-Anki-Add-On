@@ -88,6 +88,7 @@ def validate_request(value):
         destination = {"mode": "new", "name": name}
     else:
         raise ValidationError("Unsupported destination mode")
+    # Accept the former field in older requests, but omit it from new job snapshots.
     difficulty = value.get("difficulty")
     if difficulty is not None and (type(difficulty) is not str or difficulty not in {"beginner", "intermediate", "advanced"}):
         raise ValidationError("Unsupported difficulty")
@@ -99,7 +100,6 @@ def validate_request(value):
         "cardCount": None if value.get("cardCount") is None else _integer(value["cardCount"], 1, 100, "cardCount"),
         "topic": topic,
         **({"source": source} if source is not None else {}),
-        "difficulty": difficulty,
         "providerId": value["providerId"],
     }
 

@@ -190,8 +190,7 @@ def main(argv=None):
                 evidence = json.loads(value)
                 assert evidence == {"engine": "function", "topic": "Typing survives", "focus": "topic",
                                     "invalid": "true", "inert": "<img src=x onerror=alert(1)>",
-                                    "settings": True, "idleHidden": True, "difficultySwitch": True, "automaticCount": True,
-                                    "switchAlignment": True}
+                                    "settings": True, "idleHidden": True, "automaticCount": True}
                 assert native_commands == ["wayoom:v1:settings"]
                 result["chromiumFormValidationFocusAndInertState"] = True
                 page.runJavaScript("""
@@ -216,11 +215,6 @@ window.wayoomSetState(STATE);
 
         def dark_done():
             if args.output_dir: view.grab().save(str(args.output_dir / "panel-dark.png"))
-            page.runJavaScript("document.querySelector('#difficulty-toggle').click()",
-                               lambda _value: QTimer.singleShot(200, difficulty_done))
-
-        def difficulty_done():
-            if args.output_dir: view.grab().save(str(args.output_dir / "panel-difficulty-dark.png"))
             page.runJavaScript("document.querySelector('#count-auto').click()",
                                lambda _value: QTimer.singleShot(200, automatic_done))
 
@@ -243,22 +237,7 @@ for(let i=0;i<20;i++) window.wayoomSetState(STATE);
 const idleHidden = document.querySelector('#generation-status').hidden
   && document.querySelector('#message').textContent === ''
   && document.querySelector('#state-label').textContent === '';
-const toggle = document.querySelector('#difficulty-toggle');
-const fields = document.querySelector('#difficulty-fields');
-const initiallyHidden = fields.hidden;
-toggle.click();
-const shown = !fields.hidden && toggle.getAttribute('aria-checked') === 'true';
-document.querySelector('#difficulty').value = 'advanced';
-window.wayoomSetState(STATE);
-toggle.click();
-const difficultySwitch = initiallyHidden && shown && fields.hidden
-  && document.querySelector('#difficulty').disabled
-  && document.querySelector('#difficulty').value === 'advanced';
 const autoButton = document.querySelector('#count-auto');
-const countRect = autoButton.getBoundingClientRect();
-const difficultyRect = toggle.getBoundingClientRect();
-const switchAlignment = Math.abs(countRect.top - difficultyRect.top) < 1
-  && Math.abs(countRect.height - difficultyRect.height) < 1;
 autoButton.click();
 const automaticCount = document.querySelector('#card-count-fields').hidden
   && document.querySelector('#card-count').disabled
@@ -273,7 +252,7 @@ document.querySelector('#generation-form').requestSubmit();
 topic.focus();
 JSON.stringify({engine:typeof window.wayoomGeneration.run,topic:topic.value,
   focus:document.activeElement.id,invalid:document.querySelector('#card-count').getAttribute('aria-invalid'),
-  inert:document.querySelector('#message').textContent,settings:typeof pycmd === 'function',idleHidden,difficultySwitch,automaticCount,switchAlignment});
+  inert:document.querySelector('#message').textContent,settings:typeof pycmd === 'function',idleHidden,automaticCount});
 '''.replace("STATE", json.dumps(state))
             page.runJavaScript(script, checked)
 
@@ -303,7 +282,6 @@ window.qtGenerationEvidence = null;
   });
   document.querySelector('#destination').value = '1';
   document.querySelector('#topic').value = 'Korean News words';
-  document.querySelector('#difficulty').value = 'beginner';
   document.querySelector('#card-count').value = '30';
   await panel.submit();
   const completed = {committed,batches:[...batches],active:panel.engine.active !== null,

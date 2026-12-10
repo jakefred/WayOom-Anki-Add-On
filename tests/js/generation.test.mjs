@@ -6,7 +6,7 @@ import { BridgeError } from '../../web/bridge.mjs';
 import { generationPrompt, cardsWireSchema } from '../../web/generation-provider.mjs';
 
 const form = patch => ({ requestId: 'ignored', destination: { mode: 'existing', deckId: 1 }, cardCount: 1,
-  topic: 'Biology', difficulty: 'intermediate', providerId: 'openai', ...patch });
+  topic: 'Biology', providerId: 'openai', ...patch });
 const card = front => ({ front, back: 'A concise answer' });
 const folded = front => front.normalize('NFKC').toLowerCase().replace(/ß/g, 'ss').replace(/\s+/gu, ' ').trim();
 const deferred = () => { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; };
@@ -481,14 +481,14 @@ test('invalid inputs contact neither Python start nor provider', async () => {
   assert.equal(h.messages.length, 0); assert.equal(h.calls.length, 0);
 });
 
-test('difficulty, language, topic, exact count, and inert avoid data are in prompts; wire schema stays simple', () => {
-  for (const [level, learning] of [['beginner', 'facts and definitions'], ['intermediate', 'Relationships and application'], ['advanced', 'multi-step reasoning']]) {
-    const prompt = generationPrompt({ request: form({ difficulty: level, topic: 'Biología' }), stage: 'cards', count: 7, avoidFronts: ['Existing front'] });
-    assert.ok(prompt.prompt.includes(learning)); assert.ok(prompt.prompt.includes('exactly 7'));
-    assert.ok(prompt.prompt.includes('Biología')); assert.ok(prompt.prompt.includes('Existing front'));
-    assert.ok(prompt.system.includes('Follow the language of the topic unless'));
-    assert.ok(prompt.system.includes('single learning objective'));
-  }
+test('language, topic, exact count, and inert avoid data are in prompts; wire schema stays simple', () => {
+  const prompt = generationPrompt({ request: form({ topic: 'Biology for beginners' }), stage: 'cards', count: 7, avoidFronts: ['Existing front'] });
+  assert.ok(prompt.prompt.includes('exactly 7'));
+  assert.ok(prompt.prompt.includes('Biology for beginners'));
+  assert.ok(prompt.prompt.includes('Existing front'));
+  assert.ok(prompt.system.includes('Follow the language of the topic unless'));
+  assert.ok(prompt.system.includes('single learning objective'));
+  assert.doesNotMatch(prompt.system + prompt.prompt, /difficulty/i);
   assert.ok(!JSON.stringify(cardsWireSchema).includes('minItems'));
   assert.ok(!JSON.stringify(cardsWireSchema).includes('maxLength'));
 });

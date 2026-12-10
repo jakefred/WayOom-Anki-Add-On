@@ -83,20 +83,20 @@ export async function verifyProvider(peer, { provider, quality = false } = {}) {
     boundary: 'Browser VM, real bridge/proxy and disposable Anki; Qt scheduling doubled', qualityRuns: 0 };
   report.connection = await peer.connectionTest();
   if (report.connection !== 'success') return { report, runs: [] };
-  const request = (topic, difficulty, count, name) => ({ requestId: 'verification', providerId: provider,
-    destination: { mode: 'new', name }, cardCount: count, topic, difficulty });
+  const request = (topic, count, name) => ({ requestId: 'verification', providerId: provider,
+    destination: { mode: 'new', name }, cardCount: count, topic });
   // Dedicated AI naming plus a real structured generation and insertion.
-  await peer.generate(request(qualityTopics[0], 'intermediate', 3, null));
+  await peer.generate(request(qualityTopics[0], 3, null));
   report.structuredGeneration = true;
   const beforeCancel = await peer.client.rpc('verification-status');
-  const canceled = await peer.cancelAfterSend(request(qualityTopics[1], 'beginner', 1, 'Cancellation probe'));
+  const canceled = await peer.cancelAfterSend(request(qualityTopics[1], 1, 'Cancellation probe'));
   const afterCancel = await peer.client.rpc('verification-status');
   report.cancellationAfterSend = canceled && afterCancel.state === 'canceled'
     && Number.isInteger(beforeCancel.cardCount) && beforeCancel.cardCount === afterCancel.cardCount;
   const runs = [];
   if (quality && report.cancellationAfterSend) {
     for (const topic of qualityTopics) for (const difficulty of difficulties) {
-      const { cards } = await peer.generate(request(topic, difficulty, 5, `Quality sample ${runs.length + 1}`));
+      const { cards } = await peer.generate(request(`${topic}. Write for ${difficulty} learners.`, 5, `Quality sample ${runs.length + 1}`));
       runs.push({ providerId: provider, modelId: info.modelId, topic, difficulty, cards });
     }
   }

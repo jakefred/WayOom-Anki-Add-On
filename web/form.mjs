@@ -24,7 +24,6 @@ export class GenerationPanel {
     this.progress = null;
     this.errors = {};
     this.recoveryKey = '';
-    this.difficultyEnabled = false;
     this.automaticCount = false;
     this.documents = new DocumentPanel(document, () => {
       this.engine.discard(); this.terminal = null; this.clearErrors(); this.render();
@@ -36,12 +35,8 @@ export class GenerationPanel {
       this.automaticCount = !this.automaticCount;
       this.engine.discard(); this.terminal = null; this.clearErrors(); this.render();
     });
-    this.get('difficulty-toggle').addEventListener('click', () => {
-      this.difficultyEnabled = !this.difficultyEnabled;
-      this.engine.discard(); this.terminal = null; this.clearErrors(); this.render();
-    });
-    for (const id of ['destination', 'deck-name', 'card-count', 'topic', 'difficulty']) {
-      this.get(id).addEventListener(['destination', 'difficulty'].includes(id) ? 'change' : 'input', () => {
+    for (const id of ['destination', 'deck-name', 'card-count', 'topic']) {
+      this.get(id).addEventListener(id === 'destination' ? 'change' : 'input', () => {
         this.engine.discard();
         this.terminal = null;
         this.clearErrors();
@@ -67,7 +62,7 @@ export class GenerationPanel {
 
   clearErrors() {
     this.errors = {};
-    for (const id of ['destination', 'deck-name', 'card-count', 'topic', 'difficulty']) {
+    for (const id of ['destination', 'deck-name', 'card-count', 'topic']) {
       this.text(`${id}-error`, '');
       this.get(id).setAttribute('aria-invalid', 'false');
     }
@@ -81,18 +76,18 @@ export class GenerationPanel {
       destination: destination === 'new' ? { mode: 'new', name: this.get('deck-name').value }
         : { mode: 'existing', deckId: Number(destination) },
       cardCount: this.automaticCount ? null : count === '' ? NaN : Number(count), topic: this.get('topic').value,
-      difficulty: this.difficultyEnabled ? this.get('difficulty').value : null, providerId: this.state.configuredProvider };
+      providerId: this.state.configuredProvider };
     if (this.documents.source) input.source = this.documents.source;
     const result = requestSchema.safeParse(input);
     if (!result.success) {
       for (const issue of result.error.issues) {
         const field = { destination: issue.path[1] === 'name' ? 'deck-name' : 'destination',
-          cardCount: 'card-count', topic: 'topic', difficulty: 'difficulty' }[issue.path[0]];
+          cardCount: 'card-count', topic: 'topic' }[issue.path[0]];
         if (field) this.errors[field] = {
           destination: 'Choose an available normal deck or Create new deck.',
           'deck-name': 'Use up to 100 characters, without control characters or ::. Leave blank for AI naming.',
           'card-count': 'Enter a whole number from 1 to 100.',
-          topic: 'Enter a topic of 1–2,000 characters.', difficulty: 'Choose a difficulty.',
+          topic: 'Enter a topic of 1–2,000 characters.',
         }[field];
       }
     }
@@ -122,7 +117,6 @@ export class GenerationPanel {
       this.loading = false;
       this.decks = [];
       this.get('generation-form').reset();
-      this.difficultyEnabled = false;
       this.automaticCount = false;
       this.documents.clear('', false);
       this.documents.resetLanguage();
@@ -263,10 +257,6 @@ export class GenerationPanel {
     this.get('card-count-fields').hidden = this.automaticCount;
     this.get('card-count').disabled = this.automaticCount || busy || this.closed;
     this.get('card-count').required = !this.automaticCount;
-    this.get('difficulty-toggle').disabled = busy || this.closed;
-    this.get('difficulty-toggle').setAttribute('aria-checked', String(this.difficultyEnabled));
-    this.get('difficulty-fields').hidden = !this.difficultyEnabled;
-    this.get('difficulty').disabled = !this.difficultyEnabled || busy || this.closed;
     this.documents.disabled = busy || this.closed;
     this.documents.render();
     this.get('new-deck-fields').hidden = this.get('destination').value !== 'new';

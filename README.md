@@ -40,7 +40,6 @@ Supported Optical Character Recognition (image to text) languages:
 
 - Generate 1–100 cards - you can select the number or let AI decide for you.
 - Attach a PDF, Word document, PowerPoint, text file, or PNG/JPEG/WebP image and select which pages to use (up to 50 pages).
-- Select the difficulty of the flashcards or turn it off
 - Hide the sidebar from Anki's toolbar and continue reviewing.
 - View all the cards after generation in Anki's Browser and undo additions with Anki Undo.
 
@@ -69,16 +68,14 @@ AnkiMobile or AnkiDroid extension.
 
 1. Choose a deck, or select **Create new deck**. Leave its name blank for AI naming.
 2. Leave **Set card count** on to enter a number, or turn it off to let the AI choose.
-3. Under **Instructions**, describe what you want to learn.
-4. Optionally enable **Set difficulty** and choose a level.
-5. Select **Generate**, then **View cards** to review the results.
+3. Under **Instructions**, describe what you want to learn. You can mention your experience level here.
+4. Select **Generate**, then **View cards** to review the results.
 
 You can cancel before card insertion begins. After insertion, use **Anki Undo**
 to undo the addition. If generation fails, **Retry** with unchanged inputs can reuse
 validated drafts. Editing an input discards those drafts.
 
-Both **Set card count** and **Set difficulty** reveal their fields when on and let
-WayOom decide when off. Turning **Set card count** off collapses the number field;
+Turning **Set card count** off collapses the number field;
 turning it back on restores your last number. When off, the AI chooses 1–100 cards
 based on your instructions and selected document before generating them. This adds
 a small, billable planning request. An unchanged

@@ -13,8 +13,6 @@
   .logo { display: block; width: 88px; height: 56px; overflow: hidden; position: relative; border-radius: 6px; background: #fcf7e9; flex: none; }
   .logo img { position: absolute; width: 94px; height: 94px; max-width: none; left: -3px; top: -20px; }
   .form-section { padding: 4px 0 18px; border-bottom: 1px solid var(--line); }
-  .form-row { display: flex; gap: 12px; align-items: flex-start; }
-  .form-row > div { flex: 1; min-width: 0; }
   .deck-row select { flex: 1; min-width: 0; }
   .deck-row button { flex: none; }
   #provider { color: var(--muted); font-size: .85rem; margin: 12px 0; }
@@ -68,22 +66,12 @@
         <p id="deck-name-hint" class="hint">Leave blank for an AI-generated name.</p>
         <p id="deck-name-error" class="error" role="alert"></p>
       </div>
-      <div class="form-row"><div>
       <div class="option-heading"><button id="count-auto" class="option-switch" type="button" role="switch" aria-checked="true" aria-controls="card-count-fields"><span class="switch-track" aria-hidden="true"></span>Set card count</button></div>
       <div id="card-count-fields">
       <input id="card-count" type="number" min="1" max="100" step="1" value="10" placeholder="Number of cards" aria-label="Number of cards" required aria-describedby="card-count-error">
       <p id="card-count-error" class="error" role="alert"></p>
       </div>
-</div><div>
-      <div class="option-heading"><button id="difficulty-toggle" class="option-switch" type="button" role="switch" aria-checked="false" aria-controls="difficulty-fields"><span class="switch-track" aria-hidden="true"></span>Set difficulty</button></div>
-      <div id="difficulty-fields" hidden>
-      <label for="difficulty" hidden>Difficulty level</label>
-      <select id="difficulty" aria-describedby="difficulty-error">
-        <option value="beginner">Beginner</option><option value="intermediate" selected>Intermediate</option><option value="advanced">Advanced</option>
-      </select>
-      <p id="difficulty-error" class="error" role="alert"></p>
       </div>
-</div></div></div>
       <div class="form-section"><label for="document-file">Document (optional)</label>
       <input id="document-file" type="file" accept=".pdf,.docx,.pptx,.txt,.md,.csv,.tsv,.png,.jpg,.jpeg,.webp" aria-describedby="document-hint document-error">
       <p id="document-hint" class="hint">PDF, Word, PowerPoint, text, or image. Read locally; selected text, filename, and instructions go to your AI provider when you generate.</p>
