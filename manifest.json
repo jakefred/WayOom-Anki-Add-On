@@ -1,6 +1,6 @@
 {
   "package": "wayoom",
-  "name": "WayOom",
+  "name": "WayOom AI Card Generator",
   "human_version": "0.1.7",
   "min_point_version": 260903,
   "conflicts": []

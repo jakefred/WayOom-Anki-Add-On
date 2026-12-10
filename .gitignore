@@ -6,7 +6,7 @@
 /MANUAL_VERIFICATION.md
 /TESTING.md
 /vendor/README.md
-
+/editor/marketing
 
 # Local editor and Anki installation state
 /.claude/
@@ -18,6 +18,8 @@
 Thumbs.db
 *.pyc
 *.pyo
+/.claude - Copy/
+/.git - Copy/
 
 # Local dependencies and test artifacts
 /node_modules/
