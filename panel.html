@@ -1,80 +1,82 @@
-﻿<style>
-  :root { color-scheme: light; --panel-bg: #fff; --panel-text: #202124; --field-bg: #fff; --error: #b3261e; --muted: #5f6368; --line: #dadce0; }
-  :root.night-mode, .nightMode {
-    color-scheme: dark; --panel-bg: #202124; --panel-text: #eee; --field-bg: #292a2d; --error: #ffb4ab; --muted: #bdc1c6; --line: #505358;
+<style>
+  :root {
+    color-scheme: light;
+    --canvas: #193bbb; --paper: #fff8e9; --field: #fffcf6; --ink: #172449;
+    --muted: #545971; --rule: #c6c1b6; --edge: #777f90; --blue: #2143c5;
+    --orange: #ff884e; --error: #a62a26;
+    --type: "IBM Plex Mono", Consolas, "Liberation Mono", monospace;
+    --display: "Baskervville", Georgia, "Times New Roman", serif;
   }
-  body { font-family: sans-serif; margin: 0; padding: 20px; line-height: 1.45; color: var(--panel-text); background: var(--panel-bg); }
+  :root.night-mode, .nightMode {
+    color-scheme: dark; --canvas: #101d59; --paper: #202941; --field: #182139;
+    --ink: #fff4e2; --muted: #c3c8d9; --rule: #4e5970; --edge: #8691ab;
+    --blue: #a9baff; --orange: #ffa777; --error: #ffaca3;
+  }
+  body { margin: 0; padding: 16px; background: var(--canvas); color: var(--ink); font: 1rem/1.4 system-ui, sans-serif; }
   .panel { max-width: 42rem; margin: auto; }
-  h1 { margin: 0; font-size: 1.25rem; font-weight: 600; }
-  .page-title { margin: 0; color: var(--muted); font-size: .85rem; }
-  .header, .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .header { justify-content: space-between; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo { display: block; width: 88px; height: 56px; overflow: hidden; position: relative; border-radius: 6px; background: #fcf7e9; flex: none; }
+  .header, .brand, .actions, .count-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .header { justify-content: space-between; gap: 12px; padding: 6px 0 16px; color: #fff8e9; }
+  .brand { gap: 12px; }
+  h1 { margin: 0; font: italic bold 2.3rem/1 var(--display); letter-spacing: -.06em; }
+  #provider { margin: 5px 0 0; font: .75rem/1.4 var(--type); }
+  .logo { display: block; width: 88px; height: 56px; overflow: hidden; position: relative; background: #fcf7e9; transform: rotate(-2deg); }
   .logo img { position: absolute; width: 94px; height: 94px; max-width: none; left: -3px; top: -20px; }
-  .form-section { padding: 4px 0 18px; border-bottom: 1px solid var(--line); }
-  .deck-row select { flex: 1; min-width: 0; }
-  .deck-row button { flex: none; }
-  #provider { color: var(--muted); font-size: .85rem; margin: 12px 0; }
-  #generate { color: white; background: #305fa6; border: 1px solid #305fa6; }
-  #generate:disabled { opacity: .55; }
-  form > .actions { margin-top: 18px; }
-  p:empty { display: none; }
-  details { margin-top: 6px; }
-  summary { cursor: pointer; }
-  input[type="file"] { font-size: .85rem; }
-  #document-ocr-option { font-size: .85rem; font-weight: 400; }
-  #document-name { overflow-wrap: anywhere; font-size: .85rem; }
-  .option-heading { margin: 16px 0 6px; }
-  .option-switch { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: transparent; font-weight: 600; }
-  .switch-track { width: 30px; height: 18px; padding: 2px; box-sizing: border-box; border-radius: 12px; background: var(--muted); flex: none; }
-  .switch-track::after { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
-  .option-switch[aria-checked="true"] .switch-track { background: #305fa6; }
-  .option-switch[aria-checked="true"] .switch-track::after { transform: translateX(12px); }
-  @media (max-width: 380px) { body { padding: 14px; } .brand { gap: 8px; } }
+  .sheet { position: relative; padding: 16px 20px; background: var(--paper); box-shadow: 4px 5px 0 #101c56; }
+  .sheet::before { content: ""; position: absolute; top: 0; right: 0; width: 24px; height: 24px; background: linear-gradient(45deg, var(--orange) 50%, var(--canvas) 51%); pointer-events: none; }
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-  label { display: block; margin: 16px 0 6px; font-weight: 600; }
-  input, select, textarea { box-sizing: border-box; width: 100%; padding: 8px; font: inherit; color: var(--panel-text); background: var(--field-bg); border: 1px solid #888; border-radius: 6px; }
-  select option { color: var(--panel-text); background: var(--field-bg); }
-  textarea { resize: vertical; min-height: 6rem; }
-  button { padding: 8px 12px; font: inherit; cursor: pointer; color: var(--panel-text); background: var(--field-bg); border: 1px solid var(--line); border-radius: 6px; }
-  button:hover:not(:disabled) { filter: brightness(.95); }
-  .hint { font-size: .82rem; color: var(--muted); margin: 6px 0 10px; }
+  .form-section { padding: 12px 0; border-top: 1px solid var(--rule); }
+  .writing { padding-top: 0; border: 0; }
+  label { display: block; margin: 10px 0 4px; font-weight: 600; }
+  .section-title { margin: 0 0 7px; font: bold 1.24rem/1.2 var(--display); }
+  #topic-label { color: var(--blue); font: italic 2rem/1.2 var(--display); letter-spacing: -.04em; }
+  input, select, textarea, button { box-sizing: border-box; color: var(--ink); background: var(--field); border: 1px solid var(--edge); border-radius: 2px; font: inherit; }
+  input, select, textarea { width: 100%; padding: 7px 9px; accent-color: var(--blue); }
+  textarea { display: block; resize: vertical; min-height: 5rem; }
+  #topic { min-height: 6rem; line-height: 1.55; background: repeating-linear-gradient(transparent 0 calc(1.55em - 1px), var(--rule) calc(1.55em - 1px) 1.55em) 0 8px / 100% 1.55em local var(--field); }
+  select option { background: var(--field); color: var(--ink); }
+  button { padding: 7px 12px; cursor: pointer; font: .84rem/1.45 var(--type); }
+  button:hover:not(:disabled) { box-shadow: inset 0 -2px currentColor; }
+  button:disabled { cursor: default; opacity: .6; }
+  #settings { color: #fff8e9; background: transparent; border-color: #b7c8ff; }
+  .deck-row select { flex: 1; min-width: 0; }
+  .count-row { margin-top: 9px; justify-content: space-between; }
+  #card-count { width: 5rem; }
+  .option-switch { display: inline-flex; align-items: center; gap: 8px; padding: 3px 0; border: 0; background: transparent; }
+  .switch-track { width: 30px; height: 18px; padding: 2px; box-sizing: border-box; border-radius: 10px; background: var(--muted); flex: none; }
+  .switch-track::after { content: ''; display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--field); }
+  .option-switch[aria-checked="true"] .switch-track { background: var(--blue); }
+  .option-switch[aria-checked="true"] .switch-track::after { transform: translateX(12px); }
+  #generate, #retry { flex: 1; background: var(--orange); border: 1px solid #372419; color: #241c23; font-weight: bold; }
+  input[type="file"] { font-size: .85rem; padding: 6px; border-style: dashed; }
+  input::file-selector-button { color: var(--blue); background: var(--field); border: 0; border-right: 1px solid var(--rule); margin-right: 9px; padding: 3px 9px; font: .8rem var(--type); cursor: pointer; }
+  .hint, #document-ocr-option, #document-name { font-size: .82rem; }
+  .hint { color: var(--muted); margin: 6px 0; }
+  .sheet > details:last-child { margin: 12px 0 0; }
+  #document-name { overflow-wrap: anywhere; }
+  p:empty { display: none; }
+  summary { cursor: pointer; }
+  a { color: var(--blue); }
   .error { color: var(--error); font-weight: 600; margin: 6px 0; }
-  [aria-invalid="true"] { border-color: currentColor; outline: 1px solid currentColor; }
+  [aria-invalid="true"] { border-color: var(--error); outline: 1px solid var(--error); }
   [hidden] { display: none !important; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible,
-  button:focus-visible, summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  #settings:focus-visible { outline-color: #fff8e9; }
+  @media (max-width: 380px) { body { padding: 10px; } .sheet { padding: 14px; } }
 </style>
 
 <section class="panel">
-  <div class="header"><div class="brand"><span class="logo"><img src="__WAYOOM_LOGO_URL__" alt=""></span><div><h1>WayOom</h1><p class="page-title">Card generator</p></div></div><button id="settings" type="button">Settings</button></div>
-  <p id="provider"></p>
+  <div class="header"><div class="brand"><span class="logo"><img src="__WAYOOM_LOGO_URL__" alt=""></span><div><h1>WayOom</h1><p id="provider"></p></div></div><button id="settings" type="button">Settings</button></div>
+  <div class="sheet">
   <form id="generation-form" novalidate>
     <fieldset id="form-fields">
-      <div class="form-section">
-      <label for="destination">Deck</label>
-      <div class="actions deck-row">
-      <select id="destination" aria-describedby="destination-error deck-status"><option value="">Choose a deck</option><option value="new">Create new deck</option></select>
-      <button id="refresh-decks" type="button" aria-label="Refresh decks" title="Refresh decks">Refresh</button></div>
-      <p id="destination-error" class="error" role="alert"></p>
-      <p id="deck-status" class="hint" role="status"></p>
-      <div id="new-deck-fields" hidden>
-        <label for="deck-name">New deck name (optional)</label>
-        <input id="deck-name" type="text" autocomplete="off" aria-describedby="deck-name-hint deck-name-error">
-        <p id="deck-name-hint" class="hint">Leave blank for an AI-generated name.</p>
-        <p id="deck-name-error" class="error" role="alert"></p>
+      <div class="form-section writing"><label class="section-title" id="topic-label" for="topic">Instructions</label>
+      <textarea id="topic" rows="4" required aria-describedby="topic-hint topic-error"></textarea>
+      <p id="topic-hint" class="hint">Up to 2,000 characters.</p>
+      <p id="topic-error" class="error" role="alert"></p>
       </div>
-      <div class="option-heading"><button id="count-auto" class="option-switch" type="button" role="switch" aria-checked="true" aria-controls="card-count-fields"><span class="switch-track" aria-hidden="true"></span>Set card count</button></div>
-      <div id="card-count-fields">
-      <input id="card-count" type="number" min="1" max="100" step="1" value="10" placeholder="Number of cards" aria-label="Number of cards" required aria-describedby="card-count-error">
-      <p id="card-count-error" class="error" role="alert"></p>
-      </div>
-      </div>
-      <div class="form-section"><label for="document-file">Document (optional)</label>
+      <div class="form-section"><label class="section-title" for="document-file">Document (optional)</label>
       <input id="document-file" type="file" accept=".pdf,.docx,.pptx,.txt,.md,.csv,.tsv,.png,.jpg,.jpeg,.webp" aria-describedby="document-hint document-error">
-      <p id="document-hint" class="hint">PDF, Word, PowerPoint, text, or image. Read locally; selected text, filename, and instructions go to your AI provider when you generate.</p>
+      <p id="document-hint" class="hint">Files are read locally. Generating sends selected text, the filename, and your instructions to your provider.</p>
       <details class="hint"><summary>File formats and limits</summary><p>PDF, DOCX, PPTX, TXT, MD, CSV, TSV, PNG, JPEG, WebP. 30 MB maximum; images up to 16 megapixels and 10,000 pixels per side. Up to 50 selected pages/slides, 50 embedded images, and 60,000 characters. Scanned PDFs use the selected OCR language when they have no readable text; choose a language and press Read selected content for images. Office speaker notes, headers, and footnotes are excluded.</p></details>
       <p id="document-name"></p>
       <div id="document-selection" hidden>
@@ -100,10 +102,25 @@
         <p class="hint">Check for missing text or OCR errors before generating.</p>
       </div>
       </div>
-      <div class="form-section"><label id="topic-label" for="topic">Instructions</label>
-      <textarea id="topic" rows="4" required aria-describedby="topic-hint topic-error"></textarea>
-      <p id="topic-hint" class="hint">Be specific about what to learn. Up to 2,000 characters.</p>
-      <p id="topic-error" class="error" role="alert"></p>
+      <div class="form-section">
+      <label class="section-title" for="destination">Deck</label>
+      <div class="actions deck-row">
+      <select id="destination" aria-describedby="destination-error deck-status"><option value="">Choose a deck</option><option value="new">Create new deck</option></select>
+      <button id="refresh-decks" type="button" aria-label="Refresh decks" title="Refresh decks">Refresh</button></div>
+      <p id="destination-error" class="error" role="alert"></p>
+      <p id="deck-status" class="hint" role="status"></p>
+      <div id="new-deck-fields" hidden>
+        <label for="deck-name">New deck name (optional)</label>
+        <input id="deck-name" type="text" autocomplete="off" aria-describedby="deck-name-hint deck-name-error">
+        <p id="deck-name-hint" class="hint">Leave blank for an AI-generated name.</p>
+        <p id="deck-name-error" class="error" role="alert"></p>
+      </div>
+      <div class="count-row"><button id="count-auto" class="option-switch" type="button" role="switch" aria-checked="true" aria-controls="card-count-fields"><span class="switch-track" aria-hidden="true"></span>Set card count</button>
+      <div id="card-count-fields">
+      <input id="card-count" type="number" min="1" max="100" step="1" value="10" placeholder="Number of cards" aria-label="Number of cards" required aria-describedby="card-count-error">
+      </div>
+      <p id="card-count-error" class="error" role="alert"></p>
+      </div>
       </div>
     </fieldset>
     <div class="actions"><button id="generate" type="submit" disabled>Generate</button><button id="retry" type="button" hidden>Retry</button></div>
@@ -124,4 +141,5 @@
       <a href="https://github.com/jakefred/WayOom-Anki-Add-On">Source code</a>.
       The installed add-on includes LICENSE, NOTICE, and SOURCE_CODE.txt.</p>
   </details>
+  </div>
 </section>

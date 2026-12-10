@@ -47,28 +47,33 @@ class SettingsDialog(QDialog):
                 dark = theme_manager.night_mode
             except Exception:
                 dark = False
-        bg, fg, field, border, muted = ("#202124", "#f1f3f4", "#292a2d", "#64676d", "#c2c5cc") if dark else (
-            "#ffffff", "#202124", "#f7f8fa", "#92969e", "#50555e")
-        self._link_color = "#8ab4f8" if dark else "#2159a8"
+        bg, fg, field, border, muted = ("#202941", "#fff4e2", "#182139", "#8691ab", "#c3c8d9") if dark else (
+            "#fff8e9", "#172449", "#fffcf6", "#777f90", "#545971")
+        self._link_color = "#a9baff" if dark else "#2143c5"
+        orange = "#ffa777" if dark else "#ff884e"
         self.setStyleSheet(f"""
             QDialog#WayOomSettings {{ background: {bg}; color: {fg}; }}
             QLabel, QCheckBox {{ color: {fg}; background: transparent; }}
-            QLabel#WayOomTitle {{ font-size: 20px; font-weight: 700; }}
-            QLabel#WayOomPageTitle {{ color: {muted}; }}
+            QWidget#FolioHeader {{ background: #193bbb; border-bottom: 4px solid {orange}; }}
+            QLabel#WayOomTitle {{ color: #fff8e9; font-family: Georgia; font-size: 32px; font-weight: bold; font-style: italic; }}
+            QLabel#WayOomPageTitle {{ color: #fff8e9; font-family: Consolas, monospace; }}
             QScrollArea {{ border: 0; background: transparent; }}
             QWidget#SetupBody {{ background: {bg}; }}
-            QLineEdit, QComboBox {{ color: {fg}; background: {field}; border: 1px solid {border}; border-radius: 5px; padding: 9px; min-height: 20px; }}
-            QComboBox QAbstractItemView {{ color: {fg}; background: {field}; selection-background-color: #305fa6; selection-color: #ffffff; }}
-            QPushButton {{ color: {fg}; background: {field}; border: 1px solid {border}; border-radius: 5px; padding: 9px 14px; }}
-            QPushButton#Primary {{ color: #ffffff; background: #305fa6; border-color: #305fa6; }}
+            QLineEdit, QComboBox {{ color: {fg}; background: {field}; border: 1px solid {border}; border-radius: 2px; padding: 9px; min-height: 20px; }}
+            QComboBox QAbstractItemView {{ color: {fg}; background: {field}; selection-background-color: #2143c5; selection-color: #ffffff; }}
+            QPushButton {{ font-family: Consolas, monospace; color: {fg}; background: {field}; border: 1px solid {border}; border-radius: 2px; padding: 9px 14px; }}
+            QPushButton#Primary {{ color: #241c23; background: {orange}; border-color: #372419; font-weight: bold; }}
             QPushButton:disabled, QComboBox:disabled {{ color: {muted}; background: {bg}; }}
             QPushButton#Primary:disabled {{ color: {muted}; background: {bg}; border-color: {border}; }}
-            QPushButton:focus, QLineEdit:focus, QComboBox:focus {{ border: 2px solid #729fe0; }}
+            QPushButton:focus, QLineEdit:focus, QComboBox:focus {{ border: 2px solid {self._link_color}; }}
         """)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(14)
-        header = QHBoxLayout()
+        masthead = QWidget()
+        masthead.setObjectName("FolioHeader")
+        header = QHBoxLayout(masthead)
+        header.setContentsMargins(16, 12, 16, 12)
         header.setSpacing(14)
         self.logo = QLabel()
         self.logo.setAccessibleName("WayOom")
@@ -90,12 +95,12 @@ class SettingsDialog(QDialog):
         headings.addWidget(page_title)
         header.addLayout(headings)
         header.addStretch()
-        layout.addLayout(header)
+        layout.addWidget(masthead)
         self.message = self.label("")
         self.message.setObjectName("SetupResult")
         self.message.setMinimumHeight(64)
         self.message.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
-        self._message_colors = {"info": "#729fe0", "success": "#62ba85" if dark else "#267548",
+        self._message_colors = {"info": self._link_color, "success": "#62ba85" if dark else "#267548",
                                 "error": "#ff9b9b" if dark else "#ae2929"}
         self._message_background = field
         self.message.hide()
@@ -103,7 +108,6 @@ class SettingsDialog(QDialog):
         self.welcome = QWidget()
         welcome_layout = QVBoxLayout(self.welcome)
         welcome_layout.addWidget(self.label("Connect your API key, choose a model, and test the connection."))
-        welcome_layout.addWidget(self.label("You can return to Settings at any time."))
         welcome_layout.addWidget(self.label("API usage is billed separately by your provider. A chat subscription may not include API credits."))
         self.setup_now = self.button("Set up now", self.begin_setup, primary=True)
         welcome_layout.addWidget(self.setup_now)

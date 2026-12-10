@@ -150,6 +150,6 @@ export class DocumentPanel {
     this.get('topic-label').textContent = this.file ? 'Instructions (optional)' : 'Instructions';
     this.get('topic-hint').textContent = this.file
       ? 'Add a focus, or leave blank to cover the main points.'
-      : 'What would you like to learn? Up to 2,000 characters.';
+      : 'Up to 2,000 characters.';
   }
 }
