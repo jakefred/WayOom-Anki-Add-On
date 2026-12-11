@@ -13,7 +13,32 @@ export class DocumentPanel {
     }
     language.value = 'eng';
     language.addEventListener('change', () => { this.get('document-english').checked = false; });
-    this.get('document-file').addEventListener('change', () => { void this.attach(this.get('document-file').files?.[0]); });
+    const picker = this.get('document-file');
+    picker.addEventListener('change', () => { void this.attach(picker.files?.[0]); });
+    // Consume file and URL drops across the panel so a missed drop cannot navigate the webview.
+    const handleDrag = event => {
+      const transfer = event.dataTransfer;
+      const hasFiles = transfer.types.includes('Files');
+      if (!hasFiles && !transfer.types.includes('text/uri-list')) return;
+      event.preventDefault();
+      const overPicker = hasFiles && event.target === picker && !picker.disabled;
+      if (event.type === 'dragover') {
+        transfer.dropEffect = overPicker ? 'copy' : 'none';
+        picker.setAttribute('data-file-over', String(overPicker));
+        return;
+      }
+      picker.setAttribute('data-file-over', 'false');
+      if (!overPicker) return;
+      if (transfer.files.length !== 1 || transfer.items[0]?.webkitGetAsEntry?.()?.isDirectory) {
+        this.message('Drop one document or image at a time.', true);
+        return;
+      }
+      picker.files = transfer.files;
+      void this.attach(picker.files[0]);
+    };
+    document.addEventListener('dragover', handleDrag);
+    document.addEventListener('drop', handleDrag);
+    picker.addEventListener('dragleave', () => picker.setAttribute('data-file-over', 'false'));
     this.get('document-read').addEventListener('click', () => { void this.read(); });
     this.get('document-remove').addEventListener('click', () => this.clear());
     this.get('document-cancel').addEventListener('click', () => this.clear('Document reading canceled.'));

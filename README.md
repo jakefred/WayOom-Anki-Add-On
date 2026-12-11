@@ -87,7 +87,7 @@ per profile; hiding preserves your inputs and any running generation.
 
 ## Use a document
 
-Attach one **PDF, DOCX, PPTX, TXT, Markdown, CSV, TSV, PNG, JPG/JPEG, or WebP** file.
+Drag one file onto **Choose File**, or click it to browse. Supported formats are **PDF, DOCX, PPTX, TXT, Markdown, CSV, TSV, PNG, JPG/JPEG, and WebP**.
 For a PDF or PowerPoint, enter a range such as `1-3, 7`, then select
 **Read selected content**. A blank range includes all pages or slides, within the
 limits below. Numbers follow file order, starting at 1, rather than printed labels.

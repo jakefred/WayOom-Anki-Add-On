@@ -229,6 +229,10 @@ def panel_command(web, command):
     if command.startswith("wayoom:v1:rpc:"):
         if provider_bridge:
             provider_bridge.receive(command[len("wayoom:v1:rpc:"):])
+            # Anki resets allow_drops during loading. Enable it once the panel
+            # has mounted its drop handlers and completed the ready handshake.
+            if provider_bridge.client_ready:
+                web.allow_drops = True
     elif command == "wayoom:v1:settings":
         show_settings()
     elif command == "wayoom:v1:view-cards" and runtime.outcome:

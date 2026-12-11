@@ -82,10 +82,12 @@ class SidebarTests(unittest.TestCase):
     def test_native_status_retries_handshake_until_javascript_is_ready(self):
         self.addon.profile_opened()
         web = self.addon.sidebar.widget()
+        web.allow_drops = False
         web.eval.reset_mock()
         self.addon.refresh_status()
         self.assertTrue(any("wayoomConnect" in call.args[0] for call in web.eval.call_args_list))
         self.addon.panel_command(web, 'wayoom:v1:rpc:{"v":1,"id":"ready-test","op":"ready","payload":{}}')
+        self.assertTrue(web.allow_drops)
         self.assertTrue(self.addon.provider_bridge.client_ready)
         web.eval.reset_mock()
         self.addon.refresh_status()

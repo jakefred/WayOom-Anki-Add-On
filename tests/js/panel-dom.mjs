@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 // Minimal explicit DOM double. Browser rendering, tab order, and Qt remain
 // manual gates; this checks persistent nodes, values, focus and event wiring.
 export function panelDocument() {
-  const document = { activeElement: null };
+  const document = Object.assign(element('document'), { activeElement: null });
   const elements = new Map();
   function element(tagName = 'div') {
     return { tagName, value: '', textContent: '', hidden: false, disabled: false, children: [], attributes: {}, listeners: {},

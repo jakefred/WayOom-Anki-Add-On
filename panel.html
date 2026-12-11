@@ -48,6 +48,7 @@
   .option-switch[aria-checked="true"] .switch-track::after { transform: translateX(12px); }
   #generate, #retry { flex: 1; background: var(--orange); border: 1px solid #372419; color: #241c23; font-weight: bold; }
   input[type="file"] { font-size: .85rem; padding: 6px; border-style: dashed; }
+  #document-file[data-file-over="true"]:enabled { border-color: var(--blue); outline: 2px solid var(--blue); }
   input::file-selector-button { color: var(--blue); background: var(--field); border: 0; border-right: 1px solid var(--rule); margin-right: 9px; padding: 3px 9px; font: .8rem var(--type); cursor: pointer; }
   .hint, #document-ocr-option, #document-name { font-size: .82rem; }
   .hint { color: var(--muted); margin: 6px 0; }
@@ -76,7 +77,7 @@
       </div>
       <div class="form-section"><label class="section-title" for="document-file">Document (optional)</label>
       <input id="document-file" type="file" accept=".pdf,.docx,.pptx,.txt,.md,.csv,.tsv,.png,.jpg,.jpeg,.webp" aria-describedby="document-hint document-error">
-      <p id="document-hint" class="hint">Files are read locally. Generating sends selected text, the filename, and your instructions to your provider.</p>
+      <p id="document-hint" class="hint">Drop a file in the box or choose one. Files are read locally. Generating sends selected text, the filename, and your instructions to your provider.</p>
       <details class="hint"><summary>File formats and limits</summary><p>PDF, DOCX, PPTX, TXT, MD, CSV, TSV, PNG, JPEG, WebP. 30 MB maximum; images up to 16 megapixels and 10,000 pixels per side. Up to 50 selected pages/slides, 50 embedded images, and 60,000 characters. Scanned PDFs use the selected OCR language when they have no readable text; choose a language and press Read selected content for images. Office speaker notes, headers, and footnotes are excluded.</p></details>
       <p id="document-name"></p>
       <div id="document-selection" hidden>

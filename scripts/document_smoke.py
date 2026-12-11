@@ -230,7 +230,24 @@ def main():
           const attach=async name=>{const bytes=await(await fetch('/fixtures/'+name)).arrayBuffer(); const transfer=new DataTransfer(); transfer.items.add(new File([bytes],name)); $('document-file').files=transfer.files; $('document-file').dispatchEvent(new Event('change')); await wait(()=>!panel.documents.busy); assert(panel.documents.resource,$('document-error').textContent);};
           const read=async selection=>{$('document-pages').value=selection; $('document-pages').dispatchEvent(new Event('input')); $('document-read').click(); await wait(()=>!panel.documents.busy); assert(panel.documents.source,$('document-error').textContent);return panel.documents.source.text;};
           await wait(()=>panel.state.profileReady);
-          await attach('lecture.pdf'); assert(panel.documents.resource.count===2,'PDF page count');
+          const picker = $('document-file');
+          const transfer = new DataTransfer();
+          const bytes = await (await fetch('/fixtures/lecture.pdf')).arrayBuffer();
+          transfer.items.add(new File([bytes], 'lecture.pdf'));
+          const drag = (target, type, dataTransfer = transfer) => target.dispatchEvent(new DragEvent(type, {
+            dataTransfer, bubbles: true, cancelable: true,
+          }));
+          assert(!drag($('topic'), 'drop') && !panel.documents.file, 'Off-target drop ignored');
+          assert(!drag(picker, 'dragover') && picker.dataset.fileOver === 'true', 'File box highlights');
+          assert(!drag(picker, 'drop'), 'File box consumes drop');
+          await wait(()=>!panel.documents.busy);
+          assert(picker.files[0].name === 'lecture.pdf' && panel.documents.resource.count===2,'Dropped PDF page count');
+          const multiple = new DataTransfer();
+          multiple.items.add(new File(['first'], 'first.txt'));
+          multiple.items.add(new File(['second'], 'second.txt'));
+          drag(picker, 'drop', multiple);
+          assert($('document-error').textContent.includes('one document') && picker.files.length === 1,
+                 'Multiple-file drop preserves selection');
           assert($('generate').disabled,'Generate must wait for page selection');
           let text=await read('2'); assert(text.includes('Second page')&&!text.includes('First page'),'PDF selected page only');
           $('document-ocr').checked=true; $('document-ocr').dispatchEvent(new Event('change'));

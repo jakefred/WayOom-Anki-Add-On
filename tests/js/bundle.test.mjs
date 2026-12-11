@@ -30,7 +30,11 @@ test('Anki scripts may load before form HTML: mount only on DOMContentLoaded', (
   const { document } = panelDocument();
   document.readyState = 'loading';
   let ready, calls = 0;
-  document.addEventListener = (event, callback) => { assert.equal(event, 'DOMContentLoaded'); ready = callback; };
+  const listen = document.addEventListener.bind(document);
+  document.addEventListener = (event, callback) => {
+    if (event === 'DOMContentLoaded') ready = callback;
+    else listen(event, callback);
+  };
   const query = document.querySelector.bind(document);
   document.querySelector = selector => { assert.notEqual(document.readyState, 'loading'); return query(selector); };
   const context = vm.createContext({ window: {}, document,
