@@ -40,10 +40,16 @@ def toolbar_link(links, toolbar) -> None:
     # roughly x=50..1210, y=305..995 of the original 1254-square PNG.
     # Anki's links use em-sized text; this keeps the ink near that height.
     link = (
+        '<style>'
+        ':root.night-mode #wayoom-toggle {background:#fcf7e9}'
+        # Turn the PNG's cream paper white so it blends into Anki's own light toolbar.
+        ':root:not(.night-mode) #wayoom-toggle img {'
+        'filter:grayscale(1) contrast(1.25);mix-blend-mode:multiply}'
+        '</style>'
         f'<a class="hitem" id="wayoom-toggle" tabindex="-1" aria-label="WayOom" '
         f'aria-expanded="{str(visible).lower()}" aria-disabled="{str(not enabled).lower()}" '
         f'title="{title}" href="#" onclick="return pycmd(\'{command}\')" '
-        f'style="vertical-align:middle;background:#fcf7e9;{inactive_style}">'
+        f'style="vertical-align:middle;{inactive_style}">'
         f'<span style="display:inline-block;position:relative;overflow:hidden;'
         f'width:1.74em;height:1.05em;vertical-align:-.16em">'
         f'<img src="{icon}" alt="" aria-hidden="true" draggable="false" '

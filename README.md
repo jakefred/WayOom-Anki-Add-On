@@ -81,7 +81,7 @@ based on your instructions and selected document before generating them. This ad
 a small, billable planning request. An unchanged
 retry keeps the chosen count; changing inputs starts a new decision.
 
-Click the cream WayOom button immediately after **Sync** in Anki's toolbar to hide
+Click the WayOom button immediately after **Sync** in Anki's toolbar to hide
 or restore the sidebar. **Tools → WayOom** does the same. Visibility is remembered
 per profile; hiding preserves your inputs and any running generation.
 

@@ -51,10 +51,11 @@ class SettingsDialog(QDialog):
             "#fff8e9", "#172449", "#fffcf6", "#777f90", "#545971")
         self._link_color = "#a9baff" if dark else "#2143c5"
         orange = "#ffa777" if dark else "#ff884e"
+        header_bg = "#202941" if dark else "#193bbb"
         self.setStyleSheet(f"""
             QDialog#WayOomSettings {{ background: {bg}; color: {fg}; }}
             QLabel, QCheckBox {{ color: {fg}; background: transparent; }}
-            QWidget#FolioHeader {{ background: #193bbb; border-bottom: 4px solid {orange}; }}
+            QWidget#FolioHeader {{ background: {header_bg}; border-bottom: 4px solid {orange}; }}
             QLabel#WayOomTitle {{ color: #fff8e9; font-family: Georgia; font-size: 32px; font-weight: bold; font-style: italic; }}
             QLabel#WayOomPageTitle {{ color: #fff8e9; font-family: Consolas, monospace; }}
             QScrollArea {{ border: 0; background: transparent; }}
